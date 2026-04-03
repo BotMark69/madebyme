@@ -1,0 +1,113 @@
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "C9LoadingGui"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+screenGui.DisplayOrder = 999999
+screenGui.Parent = playerGui
+
+local bg = Instance.new("Frame")
+bg.Size = UDim2.new(1, 0, 1, 0)
+bg.Position = UDim2.new(0, 0, 0, 0)
+bg.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+bg.BorderSizePixel = 0
+bg.ZIndex = 1
+bg.Parent = screenGui
+
+local rainbowLabel = Instance.new("TextLabel")
+rainbowLabel.Size = UDim2.new(0.8, 0, 0.1, 0)
+rainbowLabel.Position = UDim2.new(0.1, 0, 0.38, 0)
+rainbowLabel.BackgroundTransparency = 1
+rainbowLabel.Text = "THE SCRIPT IS LOADING..."
+rainbowLabel.TextScaled = true
+rainbowLabel.Font = Enum.Font.GothamBold
+rainbowLabel.TextColor3 = Color3.fromRGB(255, 0, 0)
+rainbowLabel.ZIndex = 2
+rainbowLabel.Parent = bg
+
+local barBg = Instance.new("Frame")
+barBg.Size = UDim2.new(0.6, 0, 0.03, 0)
+barBg.Position = UDim2.new(0.2, 0, 0.55, 0)
+barBg.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+barBg.BorderSizePixel = 0
+barBg.ZIndex = 2
+barBg.Parent = bg
+
+local barBgCorner = Instance.new("UICorner")
+barBgCorner.CornerRadius = UDim.new(1, 0)
+barBgCorner.Parent = barBg
+
+local barFill = Instance.new("Frame")
+barFill.Size = UDim2.new(0, 0, 1, 0)
+barFill.Position = UDim2.new(0, 0, 0, 0)
+barFill.BackgroundColor3 = Color3.fromRGB(255, 50, 50)
+barFill.BorderSizePixel = 0
+barFill.ZIndex = 3
+barFill.Parent = barBg
+
+local barFillCorner = Instance.new("UICorner")
+barFillCorner.CornerRadius = UDim.new(1, 0)
+barFillCorner.Parent = barFill
+
+local percentLabel = Instance.new("TextLabel")
+percentLabel.Size = UDim2.new(0.6, 0, 0.04, 0)
+percentLabel.Position = UDim2.new(0.2, 0, 0.59, 0)
+percentLabel.BackgroundTransparency = 1
+percentLabel.Text = "0%"
+percentLabel.TextScaled = true
+percentLabel.Font = Enum.Font.Gotham
+percentLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+percentLabel.ZIndex = 2
+percentLabel.Parent = bg
+
+local discordLabel = Instance.new("TextLabel")
+discordLabel.Size = UDim2.new(0.8, 0, 0.05, 0)
+discordLabel.Position = UDim2.new(0.1, 0, 0.65, 0)
+discordLabel.BackgroundTransparency = 1
+discordLabel.Text = "Join Discord if any problems appear.  |  discord.gg/jF34KpVqUz"
+discordLabel.TextScaled = true
+discordLabel.Font = Enum.Font.Gotham
+discordLabel.TextColor3 = Color3.fromRGB(88, 101, 242)
+discordLabel.ZIndex = 2
+discordLabel.Parent = bg
+
+local totalTime = 15 -- time you want the loading screen to take
+local elapsed = 0 -- starting time
+local hue = 0
+
+local connection
+connection = game:GetService("RunService").Heartbeat:Connect(function(dt)
+	elapsed = math.min(elapsed + dt, totalTime)
+	local progress = elapsed / totalTime
+
+	barFill.Size = UDim2.new(progress, 0, 1, 0)
+	barFill.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
+	hue = (hue + dt * 0.3) % 1
+	rainbowLabel.TextColor3 = Color3.fromHSV(hue, 1, 1)
+	percentLabel.Text = math.floor(progress * 100) .. "%"
+
+	if elapsed >= totalTime then
+		connection:Disconnect()
+
+		local fadeTween = TweenService:Create(bg, TweenInfo.new(1.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+			BackgroundTransparency = 1
+		})
+
+		TweenService:Create(rainbowLabel, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+		TweenService:Create(barBg, TweenInfo.new(1.5), {BackgroundTransparency = 1}):Play()
+		TweenService:Create(barFill, TweenInfo.new(1.5), {BackgroundTransparency = 1}):Play()
+		TweenService:Create(percentLabel, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+		TweenService:Create(discordLabel, TweenInfo.new(1.5), {TextTransparency = 1}):Play()
+
+		fadeTween:Play()
+		fadeTween.Completed:Connect(function()
+			screenGui:Destroy()
+		end)
+	end
+end)
